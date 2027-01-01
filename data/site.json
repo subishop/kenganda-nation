@@ -1,0 +1,10 @@
+{
+  "stats": {
+    "followers": { "value": "0.0M+", "label": "Followers" },
+    "views": { "value": "0.0M+", "label": "Views" },
+    "subscribers": { "value": "000K+", "label": "Subscribers" },
+    "countries": { "value": "00+", "label": "Countries" }
+  },
+  "partners": ["Raymond Kahuma"],
+  "tiles": 10
+}
