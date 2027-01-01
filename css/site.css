@@ -126,8 +126,8 @@ main:focus{outline:none}
 
 /* ---------- opening animation (about 3s, every full load) ---------- */
 .intro .in{animation-duration:.7s;animation-timing-function:var(--ease);animation-fill-mode:both}
-.intro .in-kenya{animation:meet-left 1.95s cubic-bezier(.45,0,.2,1) .1s both}
-.intro .in-uganda{animation:meet-right 1.95s cubic-bezier(.45,0,.2,1) .1s both}
+.intro .in-kenya{animation:meet-left 1.95s cubic-bezier(.3,.45,.25,1) both}
+.intro .in-uganda{animation:meet-right 1.95s cubic-bezier(.3,.45,.25,1) both}
 .intro .in-elephant{animation-name:elephant;animation-delay:1.3s;transform-origin:50% 75%}
 .intro .in-sun{animation-name:sunrise;animation-delay:1.7s;animation-duration:.65s}
 .intro .in-tusk-l{animation-name:tusk-l;animation-delay:2s;animation-duration:.5s;transform-origin:46% 41%}
@@ -139,11 +139,14 @@ main:focus{outline:none}
 /* nothing else competes until the logo is whole */
 .intro #about{animation:fade .6s var(--ease) 3.15s both}
 .intro .medal{animation:grow 3.75s var(--ease) both;z-index:2}
-@keyframes grow{0%,79%{transform:translateY(5vh) scale(1.5)}100%{transform:none}}
+@keyframes grow{0%,80%{transform:translate(var(--ix,0px),var(--iy,0px)) scale(var(--is,1))}100%{transform:translate(0px,0px) scale(1)}}
+/* until it starts there is only the ivory ground, and the page does not scroll */
+html.intro{overflow:hidden;scrollbar-gutter:stable;touch-action:none}
+.intro:not(.play) .medal{opacity:.001}
 .intro .hdr,.intro .side,.intro .hero-copy,.intro .hero>.field,.intro .medal:before,.intro .medal:after,.intro .floor,.intro .pbar,.intro .rail,.intro .line,.intro .tip{animation:fade .6s var(--ease) 3.15s both}
 .intro:not(.play) *,.intro:not(.play) *:before,.intro:not(.play) *:after{animation-play-state:paused!important}
-@keyframes meet-left{0%{opacity:0;transform:translateX(calc(-1*min(40vw,620px))) scale(1.28)}7%{opacity:1}56%{transform:translateX(9%) scale(1.04)}63%{transform:translateX(6.6%) scale(1)}70%,76%{transform:translateX(8.4%)}100%{opacity:1;transform:none}}
-@keyframes meet-right{0%{opacity:0;transform:translateX(min(40vw,620px)) scale(1.28)}7%{opacity:1}56%{transform:translateX(-9%) scale(1.04)}63%{transform:translateX(-6.6%) scale(1)}70%,76%{transform:translateX(-8.4%)}100%{opacity:1;transform:none}}
+@keyframes meet-left{0%{transform:translateX(var(--kx,-60%)) scale(1.12)}56%{transform:translateX(9%) scale(1.04)}63%{transform:translateX(6.6%) scale(1)}70%,76%{transform:translateX(8.4%)}100%{opacity:1;transform:none}}
+@keyframes meet-right{0%{transform:translateX(var(--ux,60%)) scale(1.12)}56%{transform:translateX(-9%) scale(1.04)}63%{transform:translateX(-6.6%) scale(1)}70%,76%{transform:translateX(-8.4%)}100%{opacity:1;transform:none}}
 @keyframes elephant{from{opacity:0;transform:translateY(30%) scale(.7)}}
 @keyframes sunrise{from{opacity:0;transform:translateY(30%) scale(.85)}}
 @keyframes tusk-l{from{opacity:0;transform:rotate(52deg)}}
@@ -390,8 +393,6 @@ textarea{resize:vertical}
 @media (max-width:899px){
   .art{max-width:420px;margin:0 auto}
   .sunedge{height:46px}
-  .intro .medal{animation-name:grow-phone}
-  @keyframes grow-phone{0%,79%{transform:translateY(12vh) scale(1.14)}100%{transform:none}}
   .fx .sunedge{transform:scaleY(.12);transition:transform 1.1s var(--ease)}
   .fx #about.open .sunedge{transform:none}
   .js .core{display:flex;position:relative;width:92px;height:92px;margin:0 auto}

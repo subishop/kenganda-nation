@@ -11,7 +11,7 @@
   var hasIO = 'IntersectionObserver' in window;
   var medal = $('#medal'), hero = $('#home'), hdr = $('#hdr'), page = $('#page');
   var sections = $$('main > section'), footer = $('.foot-sec');
-  if (!hasIO) { root.classList.remove('fx', 'lite', 'intro'); fx = lite = false; }
+  if (!hasIO) { root.classList.remove('fx', 'lite'); fx = lite = false; if (window.knIntro) window.knIntro.end(); }
 
   /* ---------- numbers and partners from data/site.json ---------- */
   var info = null;
@@ -47,30 +47,12 @@
   /* ---------- opening animation, then the swing ---------- */
   function startSwing() { if (fx) medal.classList.add('swinging'); }
   function heroNumbers() { data.then(function () { $$('[data-stat]', hero).forEach(countUp); }); }
-  var timers = [], SKIP = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
-  function endIntro() {
-    if (!root.classList.contains('intro')) return;
-    root.classList.remove('intro', 'play');
-    timers.forEach(clearTimeout);
-    SKIP.forEach(function (e) { removeEventListener(e, endIntro); });
-    startSwing(); heroNumbers();
-    if (KN.measure) KN.measure();
-  }
-  function playIntro() {
-    if (!root.classList.contains('intro')) return;
-    root.classList.add('play');
-    timers.push(setTimeout(startSwing, 3150), setTimeout(heroNumbers, 3200), setTimeout(endIntro, 3850));
-  }
-  if (root.classList.contains('intro')) {
-    SKIP.forEach(function (e) { addEventListener(e, endIntro, { passive: true }); });
-    /* wait for the fonts and for someone to be looking, then give the first paint two frames */
-    var fontsIn = Promise.race([doc.fonts ? doc.fonts.ready : Promise.resolve(), new Promise(function (r) { setTimeout(r, 2500); })]);
-    var seenTab = new Promise(function (r) {
-      if (doc.visibilityState === 'visible') return r();
-      doc.addEventListener('visibilitychange', function v() { if (doc.visibilityState === 'visible') { doc.removeEventListener('visibilitychange', v); r(); } });
-    });
-    Promise.all([fontsIn, seenTab]).then(function () { requestAnimationFrame(function () { requestAnimationFrame(playIntro); }); });
-  } else { startSwing(); heroNumbers(); }
+  /* the opening itself is inline in index.html, so that it never waits for this file */
+  document.addEventListener('kn:introstart', function () { medal.classList.remove('swinging'); });
+  document.addEventListener('kn:swing', startSwing);
+  document.addEventListener('kn:introend', function () { startSwing(); heroNumbers(); if (KN.measure) KN.measure(); onScroll(); });
+  if (!root.classList.contains('intro')) { startSwing(); heroNumbers(); }
+  else if (window.knSwung) startSwing();
 
   /* pause what is off screen */
   if (hasIO && fx) {
@@ -334,6 +316,9 @@
     KN.init(info);
     setDecks();
     build();
+    /* a #section visited before the page was fully laid out is visited again */
+    window.knBuilt = true;
+    if (window.knJump) { var to = $(window.knJump); if (to) to.scrollIntoView(); window.knJump = null; }
     onScroll();
     watchSections();
     if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(build);
