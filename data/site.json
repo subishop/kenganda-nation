@@ -5,6 +5,8 @@
     "subscribers": { "value": "000K+", "label": "Subscribers" },
     "countries": { "value": "00+", "label": "Countries" }
   },
-  "partners": ["Raymond Kahuma"],
-  "tiles": 10
+  "partners": [
+    { "name": "Raymond Kahuma", "line": "" }
+  ],
+  "circles": 12
 }
