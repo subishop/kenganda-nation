@@ -9,7 +9,8 @@
       {"platform": "TikTok", "value": "1.1M"},
       {"platform": "Facebook", "value": "479K"},
       {"platform": "Instagram", "value": "143K"},
-      {"platform": "Threads", "value": "14K"}
+      {"platform": "Threads", "value": "14K"},
+      {"platform": "X", "value": "1.8K"}
     ],
     "views": [
       {"platform": "YouTube", "value": "133M"},
@@ -24,7 +25,8 @@
       "facebook": {"panAfricanDatingShow": 438611, "kenganda": 41342},
       "instagram": {"panAfricanDatingShow": 109109, "kenganda": 34310},
       "threads": {"panAfricanDatingShow": 14100},
-      "total": 2113354
+      "x": {"kenganda": 1785},
+      "total": 2115139
     },
     "views": {
       "youtube": {"panAfricanDatingShow": 81034629, "kenganda": 52619905},
