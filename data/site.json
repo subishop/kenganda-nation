@@ -1,9 +1,35 @@
 {
   "stats": {
-    "followers": { "value": "0.0M+", "label": "Followers" },
-    "views": { "value": "0.0M+", "label": "Views" },
-    "subscribers": { "value": "000K+", "label": "Subscribers" },
-    "countries": { "value": "00+", "label": "Countries" }
+    "followers": { "value": "2.1M+", "label": "Followers" },
+    "views": { "value": "500M+", "label": "Views" }
+  },
+  "breakdown": {
+    "followers": [
+      {"platform": "YouTube", "value": "346K"},
+      {"platform": "TikTok", "value": "1.1M"},
+      {"platform": "Facebook", "value": "479K"},
+      {"platform": "Instagram", "value": "143K"},
+      {"platform": "Threads", "value": "14K"}
+    ],
+    "views": [
+      {"platform": "YouTube", "value": "133M"},
+      {"platform": "TikTok", "value": "383M"}
+    ]
+  },
+  "source": {
+    "read": "2027-01-01",
+    "followers": {
+      "youtube": {"panAfricanDatingShow": 145000, "kenganda": 201000},
+      "tiktok": {"panAfricanDatingShow": 1048595, "kenganda": 81287},
+      "facebook": {"panAfricanDatingShow": 438611, "kenganda": 41342},
+      "instagram": {"panAfricanDatingShow": 109109, "kenganda": 34310},
+      "threads": {"panAfricanDatingShow": 14100},
+      "total": 2113354
+    },
+    "views": {
+      "youtube": {"panAfricanDatingShow": 81034629, "kenganda": 52619905},
+      "tiktok": {"panAfricanDatingShow": 352335555, "kenganda": 30809423}
+    }
   },
   "partners": [
     { "name": "Raymond Kahuma", "line": "" }

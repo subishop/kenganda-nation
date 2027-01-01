@@ -19,6 +19,16 @@
     info = d;
     $$('[data-stat]').forEach(function (el) { var s = d.stats[el.getAttribute('data-stat')]; if (s) el.textContent = s.value; });
     $$('[data-label]').forEach(function (el) { var s = d.stats[el.getAttribute('data-label')]; if (s) el.textContent = s.label; });
+    $$('[data-by]').forEach(function (ul) {
+      var rows = d.breakdown && d.breakdown[ul.getAttribute('data-by')];
+      if (!rows) return;
+      ul.textContent = '';
+      rows.forEach(function (r) {
+        var li = doc.createElement('li'), name = doc.createElement('span'), n = doc.createElement('em');
+        name.textContent = r.platform; n.textContent = r.value;
+        li.appendChild(name); li.appendChild(n); ul.appendChild(li);
+      });
+    });
   }).catch(function () { /* the figures already in the page stay */ });
 
   /* ---------- count up ---------- */
@@ -40,7 +50,8 @@
   function open(sec) {
     if (sec.classList.contains('open')) return;
     sec.classList.add('open');
-    if (sec.id !== 'reach') data.then(function () { $$('[data-stat]', sec).forEach(countUp); });
+    /* during the opening the hero waits, so that its count is seen as the numbers fade in */
+    if (sec.id !== 'reach' && !(sec === hero && root.classList.contains('intro'))) data.then(function () { $$('[data-stat]', sec).forEach(countUp); });
     if (KN.onOpen) KN.onOpen(sec);
   }
 
@@ -49,7 +60,7 @@
   function heroNumbers() { data.then(function () { $$('[data-stat]', hero).forEach(countUp); }); }
   /* the opening itself is inline in index.html, so that it never waits for this file */
   document.addEventListener('kn:introstart', function () { medal.classList.remove('swinging'); });
-  document.addEventListener('kn:swing', startSwing);
+  document.addEventListener('kn:swing', function () { startSwing(); heroNumbers(); });
   document.addEventListener('kn:introend', function () { startSwing(); heroNumbers(); if (KN.measure) KN.measure(); onScroll(); });
   if (!root.classList.contains('intro')) { startSwing(); heroNumbers(); }
   else if (window.knSwung) startSwing();

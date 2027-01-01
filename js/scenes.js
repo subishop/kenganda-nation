@@ -222,7 +222,7 @@
   function countSeq() {
     if (reach.classList.contains('go')) return;
     reach.classList.add('go');
-    $$('.reach li', reach).forEach(function (li, i) {
+    $$('.reach>li', reach).forEach(function (li, i) {
       setTimeout(function () { li.classList.add('lit'); if (KN.countUp) $$('[data-stat]', li).forEach(KN.countUp); }, 250 + i * 380);
     });
   }
