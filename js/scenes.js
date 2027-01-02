@@ -158,12 +158,12 @@
   }
 
   /* ==================== contact: the halftone elephant ==================== */
-  var art = $('#art'), dots = null, canvas = null, ctx = null, artOn = false, artStart = null, frozen = null, artRaf = 0, px = -999, py = -999;
+  var art = $('#art'), dots = null, canvas = null, ctx = null, artOn = false, artGo = false, artStart = null, frozen = null, artRaf = 0, px = -999, py = -999;
   var COLORS = [];
   function loadDots() {
     if (dots || !fx) return Promise.resolve();
     dots = [];
-    return fetch('img/elephant-dots.svg').then(function (r) { return r.text(); }).then(function (t) {
+    return fetch('img/elephant-dots.svg').then(function (r) { if (!r.ok) throw r.status; return r.text(); }).then(function (t) {
       var re = /stroke="(#\w+)" stroke-width="([\d.]+)" d="([^"]+)"/g, m;
       while ((m = re.exec(t))) {
         var ci = COLORS.indexOf(m[1]); if (ci < 0) ci = COLORS.push(m[1]) - 1;
@@ -175,8 +175,8 @@
       }
       dots.sort(function (a, b) { return a.c - b.c; });
       canvas = doc.createElement('canvas'); ctx = canvas.getContext('2d'); art.appendChild(canvas);
-      if (artOn) startArt();
-    }).catch(function () { dots = null; });
+      startArt();
+    }).catch(function () { dots = null; art.classList.remove('live'); });
   }
   function drawArt(t) {
     if (!canvas) return;
@@ -204,13 +204,21 @@
   var lastArt = 0;
   function artLoop(now) {
     artRaf = 0;
-    if (!artOn || frozen !== null) return;
+    if (!artOn || !artGo || frozen !== null) return;
     if (artStart === null) artStart = now;
     var t = (now - artStart) / 1000;
     if (now - lastArt >= 32) { lastArt = now; drawArt(t); }
     if (!(phone.matches && t > 5)) artRaf = requestAnimationFrame(artLoop);   /* phones settle, to spare the battery */
   }
-  function startArt() { if (canvas && !artRaf && art.closest('section').classList.contains('open')) artRaf = requestAnimationFrame(artLoop); }
+  function startArt() { if (canvas && artOn && artGo && !artRaf) artRaf = requestAnimationFrame(artLoop); }
+  /* once it is wholly off screen it is wiped, so that the next visit builds it again */
+  function resetArt() {
+    cancelAnimationFrame(artRaf); artRaf = 0;
+    artGo = false; artStart = null; px = py = -999;
+    if (!canvas) return;
+    dots.forEach(function (d) { d.ox = d.oy = 0; });
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
   window.knDots = { seek: function (t) { frozen = t; if (t !== null) drawArt(t); else startArt(); } };
   if (fx && matchMedia('(hover: hover) and (pointer: fine)').matches) {
     art.addEventListener('pointermove', function (e) { var r = art.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top; }, { passive: true });
@@ -349,7 +357,7 @@
 
   /* ==================== start ==================== */
   var arrive = function (sec) {
-    if (sec.id === 'contact') { artOn = true; loadDots().then(startArt); }
+    if (sec.id === 'contact') loadDots();
     if (sec.id === 'reach' && !scrubbing) countSeq();
   };
   KN.onOpen = arrive;
@@ -361,10 +369,17 @@
     if ('IntersectionObserver' in window) {
       var near = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { loadDots(); near.disconnect(); } }, { rootMargin: '900px' });
       near.observe(art);
+      /* the canvas stands in for the picture from the start, so the finished elephant never flashes up first */
+      if (fx) art.classList.add('live');
       new IntersectionObserver(function (es) {
-        artOn = es[0].isIntersecting;
-        if (artOn) startArt(); else { cancelAnimationFrame(artRaf); artRaf = 0; }
+        artOn = es[es.length - 1].isIntersecting;
+        if (artOn) startArt(); else resetArt();
       }).observe(art);
+      /* the build waits until a third of it can be seen, clear of the header and the phone bar */
+      new IntersectionObserver(function (es) {
+        var e = es[es.length - 1];
+        if (e.isIntersecting && e.intersectionRatio >= .33) { artOn = artGo = true; loadDots(); startArt(); }
+      }, { threshold: .33, rootMargin: '-64px 0px -68px 0px' }).observe(art);
       new IntersectionObserver(function (es) {
         var on = es[0].isIntersecting;
         clearInterval(swapTimer);
